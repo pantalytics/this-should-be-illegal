@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Structural checks for templates, skills and the plugin marketplace.
+"""Structural checks for templates, rules, skills and the plugin marketplace.
 
 Runs offline, no dependencies beyond PyYAML. Fails CI when:
-- a template misses required frontmatter or cites no legal basis
+- a template or rule file misses required frontmatter or cites no legal basis
 - a {{placeholder}} in the body is not declared in `fields`, or vice versa
-- a template marked `reviewed` has no `reviewed_by`
-- `last_checked` is older than MAX_AGE_DAYS
+- a template or rule file marked `reviewed` has no `reviewed_by`
+- `last_checked` (or `sources_checked` in a rule file) is older than MAX_AGE_DAYS
+- a rule id is used twice, or its row misses a column
 - a skill's SKILL.md misses name/description or the name does not match its folder
 - a marketplace plugin source or plugin.json is missing
 - a file is not Markdown/plain text, or carries a license other than MIT or CC BY 4.0
@@ -25,7 +26,10 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 MAX_AGE_DAYS = 365
 REQUIRED = ["title", "jurisdiction", "language", "version", "status", "last_checked", "legal_basis", "fields"]
+RULES_REQUIRED = [k for k in REQUIRED if k != "fields"] + ["sources_checked"]
 STATUSES = {"draft", "reviewed"}
+RULE_ROW = re.compile(r"^\| ([A-Z]{2}-[A-Z]+-\d+) \|(.*)\|$", re.M)
+RULE_CELLS = 5  # rule, source, quote, example, outcome
 PLACEHOLDER = re.compile(r"\{\{\s*([a-z0-9_]+)\s*\}\}")
 OPTION_BLOCK = re.compile(r"<!-- optie ([a-z0-9_]+)=([a-z]) -->\n(.*?)\n<!-- /optie -->", re.S)
 OPTION_MARKER = re.compile(r"^<!-- /?optie\b", re.M)
@@ -55,13 +59,32 @@ def template_files(paths: list[str] | None = None) -> list[Path]:
     return sorted(p for p in ROOT.glob("plugins/*/templates/**/*.md") if p.name != "README.md")
 
 
-def check_template(path: Path) -> None:
+def rule_files() -> list[Path]:
+    return sorted(ROOT.glob("plugins/*/rules/*.md"))
+
+
+def check_rules(paths: list[Path]) -> None:
+    """Rule ids are stable names that others refer to: unique, each with a complete row."""
+    seen: dict[str, Path] = {}
+    for path in paths:
+        rows = RULE_ROW.findall(body(path))
+        if not rows:
+            error(path, "no rules found")
+        for rule, cells in rows:
+            if rule in seen:
+                error(path, f"rule `{rule}` already used in {seen[rule].relative_to(ROOT)}")
+            seen[rule] = path
+            if len([c for c in cells.split(" | ") if c.strip()]) != RULE_CELLS:
+                error(path, f"rule `{rule}` needs {RULE_CELLS} filled columns after its id")
+
+
+def check_template(path: Path, required: list[str] = REQUIRED) -> None:
     try:
         meta = load_frontmatter(path)
     except ValueError as exc:
         error(path, str(exc))
         return
-    for key in REQUIRED:
+    for key in required:
         if key not in meta:
             error(path, f"missing frontmatter key `{key}`")
     if meta.get("status") not in STATUSES:
@@ -70,11 +93,12 @@ def check_template(path: Path) -> None:
         error(path, "status `reviewed` requires `reviewed_by` (name + role, e.g. advocaat)")
     if not meta.get("legal_basis"):
         error(path, "`legal_basis` must cite at least one article")
-    checked = meta.get("last_checked")
-    if checked:
-        age = (dt.date.today() - dt.date.fromisoformat(str(checked))).days
+    for key in ("last_checked", "sources_checked"):
+        if not meta.get(key):
+            continue
+        age = (dt.date.today() - dt.date.fromisoformat(str(meta[key]))).days
         if age > MAX_AGE_DAYS:
-            error(path, f"last_checked is {age} days old (max {MAX_AGE_DAYS}); re-check against current law")
+            error(path, f"{key} is {age} days old (max {MAX_AGE_DAYS}); re-check against current law")
     fields = meta.get("fields") or {}
     for name, spec in fields.items():
         if isinstance(spec, dict) and not spec.get("label"):
@@ -178,6 +202,9 @@ def main() -> int:
     check_repo_files()
     for path in template_files():
         check_template(path)
+    for path in rule_files():
+        check_template(path, RULES_REQUIRED)
+    check_rules(rule_files())
     for path in sorted(ROOT.glob("plugins/*/skills/*/SKILL.md")):
         check_skill(path)
     check_marketplace()

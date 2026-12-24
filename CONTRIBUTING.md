@@ -7,6 +7,7 @@ Read [DECISIONS.md](DECISIONS.md) first: purpose and principles.
 | You are | Most useful |
 | ------- | ----------- |
 | Lawyer or notary | Review a template and mark it `reviewed` |
+| Tax adviser or accountant | Review a file with rules and mark it `reviewed` |
 | Entrepreneur | Report what was unclear or missing, via an issue |
 | Anyone with an AI assistant | Let `draft-document` write a missing template, check it, open a PR |
 | Developer | Improve a skill or the checks |
@@ -53,18 +54,35 @@ language, and copy the frontmatter from an existing template.
 - End with "Toelichting voor de gebruiker": when to use it, and a checklist.
 - New templates start as `status: draft`.
 
+## Adding a rule
+
+Rules live in `plugins/accounting-<country>/rules/<subject>.md`, in the local language, one table
+row each: `| Id | Regel | Bron | Citaat | Voorbeeld | Uitkomst |`.
+
+- Take the next free number in the family (`NL-VAT-93`). Never renumber or reuse an id; a rule
+  that lapses keeps its row and says since when.
+- Open the source yourself. Quote a few words, link to the page and give its date. Do not copy
+  documents into the repo.
+- Every law article you cite also goes in `legal_basis` (format `Wet OB 1968 9`), so the weekly
+  check follows it.
+- No clear answer in the source? Write "**Niet bevestigd:**" and what is unclear. Do not guess.
+- Leave software out. The example says what goes in and what comes out.
+
 ## When the law changes
 
-The weekly check opens an issue naming the template and article. To resolve it:
+The weekly check opens an issue naming the file and article. To resolve it:
 
-1. Read the new article text (skill `lookup-law`, or the link under "Wettelijke grondslag").
-2. Adjust the template if needed and bump `version`.
+1. Read the new article text (skill `lookup-law`, or the link in the file).
+2. Adjust the template or rule if needed and bump `version`.
 3. Set `last_checked` to today, also when nothing had to change. That closes the loop.
-4. A template marked `reviewed` goes back to `draft` if the change affects its content.
+4. A file marked `reviewed` goes back to `draft` if the change affects its content.
+
+`sources_checked` in a rule file is for the other sources: set it to today only after opening
+them all again.
 
 A law the check does not know yet? Add it to `LAWS` in `scripts/check_law.py`.
 
-## Reviewing a template (lawyers)
+## Reviewing (lawyers, tax advisers, accountants)
 
 Check it against current law, then open a PR that sets `status: reviewed`,
 `reviewed_by: "Name, role, firm"`, and bumps `version` and `last_checked`.

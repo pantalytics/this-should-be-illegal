@@ -1,12 +1,13 @@
 # Disclaimer
 
 > [!CAUTION]
-> **The maintainer of this repository is not a lawyer.**
+> **The maintainer of this repository is not a lawyer, tax adviser or accountant.**
 > **Large parts of this repository were written with AI.**
 >
-> Templates, explanations and skills may be incomplete, outdated or simply wrong, even
+> Templates, rules, explanations and skills may be incomplete, outdated or simply wrong, even
 > where they cite an article of law. **Nothing here is legal, tax or financial advice.**
-> Have a lawyer or civil-law notary review every document before you sign it.
+> Have a lawyer or civil-law notary review every document before you sign it, and a tax adviser
+> or accountant check a rule before you rely on it.
 
 ## What this means
 
@@ -14,7 +15,8 @@
   help of AI, based on the text of the law. Cited articles were checked against the official
   text, but checking an article is not the same as legal judgement.
 - **Status.** Every template is `status: draft` until a lawyer named in `reviewed_by` has
-  reviewed it. At the time of writing, none have been reviewed.
+  reviewed it, and every rule file until a tax adviser or accountant has. At the time of
+  writing, none have been reviewed.
 - **AI output.** The skills run on AI. AI output can be wrong, also when it quotes a source.
   Check every cited article and ruling yourself.
 - **Your situation.** A template is a starting point for a common situation. Yours is
@@ -31,14 +33,16 @@ law, the authors and contributors are not liable for any damage arising from its
 ## Nederlands
 
 > [!CAUTION]
-> **De beheerder van deze repository is geen jurist.**
+> **De beheerder van deze repository is geen jurist, belastingadviseur of accountant.**
 > **Grote delen van deze repository zijn met AI geschreven.**
 >
-> Templates, toelichtingen en skills kunnen onvolledig, verouderd of gewoon fout zijn, ook
+> Templates, regels, toelichtingen en skills kunnen onvolledig, verouderd of gewoon fout zijn, ook
 > waar ze een wetsartikel noemen. **Niets hier is juridisch, fiscaal of financieel advies.**
-> Laat elk document voor ondertekening toetsen door een advocaat of notaris.
+> Laat elk document voor ondertekening toetsen door een advocaat of notaris, en een regel door
+> een belastingadviseur of accountant.
 
-Alle templates zijn `draft` totdat een advocaat ze heeft beoordeeld; op dit moment is dat bij
-geen enkel template gebeurd. Gebruik van deze repository schept geen adviesrelatie met
-Pantalytics, de beheerder of bijdragers. De inhoud wordt geleverd zonder enige garantie;
-aansprakelijkheid is uitgesloten voor zover de wet dat toestaat.
+Alle templates zijn `draft` totdat een advocaat ze heeft beoordeeld, en alle regels totdat een
+belastingadviseur of accountant dat heeft gedaan. Op dit moment is dat nergens gebeurd. Gebruik
+van deze repository schept geen adviesrelatie met Pantalytics, de beheerder of bijdragers. De
+inhoud wordt geleverd zonder enige garantie; aansprakelijkheid is uitgesloten voor zover de wet
+dat toestaat.

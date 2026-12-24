@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Flag templates whose cited articles changed since `last_checked`.
+"""Flag templates and rules whose cited articles changed since `last_checked`.
 
 Uses the git history of wetgeving-nl (Dutch law as Markdown, CC0): for each article in a
-template's `legal_basis`, compare its text on the `last_checked` date with today's text.
+file's `legal_basis`, compare its text on the `last_checked` date with today's text.
 
 Usage: python scripts/check_law.py     (set GITHUB_TOKEN to avoid API rate limits)
 Exit code 1 when an article changed or could not be found.
@@ -19,13 +19,30 @@ from functools import cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from validate import ROOT, load_frontmatter, template_files  # noqa: E402
+from validate import ROOT, load_frontmatter, rule_files, template_files  # noqa: E402
 
 REPO = "Apolloccrypt/wetgeving-nl"
-# Law code in `legal_basis` -> file in wetgeving-nl. Extend when templates cite new laws.
+# Law code in `legal_basis` -> file in wetgeving-nl. Extend when a file cites a new law.
 LAWS = {
     **{f"BW {n}": f"wetten/burgerlijk-recht/burgerlijk-wetboek-boek-{n}.md" for n in "1234567"},
     "Wet IB 2001": "wetten/belastingrecht/wet-inkomstenbelasting-2001.md",
+    "AWR": "wetten/belastingrecht/algemene-wet-inzake-rijksbelastingen.md",
+    "Uitvoeringsregeling AWR 1994": "wetten/belastingrecht/uitvoeringsregeling-algemene-wet-inzake-rijksbelastingen-1994.md",
+    "Wet LB 1964": "wetten/belastingrecht/wet-op-de-loonbelasting-1964.md",
+    "Wet Vpb 1969": "wetten/belastingrecht/wet-op-de-vennootschapsbelasting-1969.md",
+    "Wet OB 1968": "wetten/belastingrecht/wet-op-de-omzetbelasting-1968.md",
+    "Uitvoeringsbesluit OB 1968": "wetten/belastingrecht/uitvoeringsbesluit-omzetbelasting-1968.md",
+    "Uitvoeringsbeschikking OB 1968": "wetten/belastingrecht/uitvoeringsbeschikking-omzetbelasting-1968.md",
+    "BUA 1968": "wetten/belastingrecht/besluit-uitsluiting-aftrek-omzetbelasting-1968.md",
+    "Besluit privégebruik auto": "wetten/belastingrecht/omzetbelasting-heffing-privegebruik-auto-en-toepassing-bua.md",
+    "Besluit toelichting tabel I": "wetten/belastingrecht/besluit-omzetbelasting-toelichting-tabel-i.md",
+    "Besluit administratieve verplichtingen OB": "wetten/belastingrecht/besluit-administratieve-verplichtingen-omzetbelasting.md",
+    "BBBB": "wetten/belastingrecht/besluit-bestuurlijke-boeten-belastingdienst.md",
+    "Besluit belasting- en invorderingsrente": "wetten/belastingrecht/besluit-belasting-en-invorderingsrente.md",
+    "Besluit modellen jaarrekening": "wetten/bestuursrecht/besluit-modellen-jaarrekening.md",
+    "Besluit elektronische deponering handelsregister": "wetten/bestuursrecht/besluit-elektronische-deponering-handelsregister.md",
+    "Aanbestedingsbesluit": "wetten/bestuursrecht/aanbestedingsbesluit.md",
+    "WED": "wetten/strafrecht/wet-op-de-economische-delicten.md",
 }
 
 
@@ -51,10 +68,13 @@ def law_text(path: str, until: str | None) -> str:
 
 
 def article(text: str, number: str) -> str:
-    m = re.search(rf"^#+ Artikel {re.escape(number)}\b\.?[^\n]*\n(.*?)(?=^#+ |\Z)", text, re.S | re.M)
+    # Laws number "Artikel 9", policy decrees "§ 22" or "2.2".
+    heading = rf"^#+ (?:Artikel |§ )?{re.escape(number)}(?!\w|\.\d)[^\n]*\n"
+    m = re.search(heading + r"(.*?)(?=^#+ |\Z)", text, re.S | re.M)
     if not m:
         raise LookupError(f"Artikel {number} not found")
-    body = re.sub(r"&[zg]=\d{4}-\d{2}-\d{2}", "", m[1])  # link date stamps change daily
+    # Link date stamps change daily, and the copy redoes its bold and italics now and then.
+    body = re.sub(r"&[zg]=\d{4}-\d{2}-\d{2}|\*", "", m[1])
     return re.sub(r"\s+", " ", body).strip()
 
 
@@ -67,7 +87,7 @@ def split(ref: str) -> tuple[str, str]:
 
 def main() -> int:
     problems = 0
-    for path in template_files():
+    for path in template_files() + rule_files():
         meta = load_frontmatter(path)
         checked = str(meta["last_checked"])
         for ref in meta["legal_basis"]:
