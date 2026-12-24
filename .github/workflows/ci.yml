@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   validate:
-    name: Templates, skills, marketplace
+    name: Templates, rules, skills, marketplace
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

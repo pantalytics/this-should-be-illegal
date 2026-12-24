@@ -4,12 +4,17 @@
     "name": "Pantalytics",
     "url": "https://pantalytics.com"
   },
-  "description": "Open-source legal templates and skills for European entrepreneurs, one plugin per country, with live checks against the law.",
+  "description": "Open-source legal templates, bookkeeping rules and skills for European entrepreneurs, one plugin per country, with live checks against the law.",
   "plugins": [
     {
       "name": "legal-nl",
       "source": "./plugins/legal-nl",
       "description": "Nederland: BV-templates, contractreview en tegenpartijcheck met live wet, rechtspraak en KVK."
+    },
+    {
+      "name": "accounting-nl",
+      "source": "./plugins/accounting-nl",
+      "description": "Nederland: regels voor boekhouding, btw, jaarrekening en aangifte, met bron, citaat en voorbeeld."
     }
   ]
 }

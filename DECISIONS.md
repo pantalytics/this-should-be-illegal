@@ -39,13 +39,17 @@ Templates are structured so a machine can work with them:
 - choices declared in `options`, with a recommended default;
 - the law it relies on in `legal_basis`, with links to the current text.
 
+Rules (bookkeeping, tax) are one table row each: a fixed id, the rule, its source, a short quote,
+an example and its outcome. An id never changes meaning and is never reused, because software
+tests may name it. Rules describe the law, not a program.
+
 CI enforces this structure.
 
 ### 3. Open source only
 
 All material in this repo is licensed under exactly two licenses:
 
-- **CC BY 4.0** for templates and documentation;
+- **CC BY 4.0** for templates, rules and documentation;
 - **MIT** for code and skills.
 
 No material under any other license, and no material whose license is unclear. CI fails if
@@ -77,15 +81,18 @@ marked `draft`, and offers it back as a contribution. The library grows from rea
 ### 7. Honest status
 
 The maintainer is not a lawyer and much of this repo was written with AI. Every template is
-`draft` until a named lawyer has reviewed it. Nothing here is legal advice. See
+`draft` until a named lawyer has reviewed it, every rule file until a named tax adviser or
+accountant has. Nothing here is legal advice. See
 [DISCLAIMER.md](DISCLAIMER.md).
 
 ### 8. Law changes are caught three ways
 
 1. **Every use.** The skills read the current article text before they rely on it, and flag
-   any difference with the template.
-2. **Every week.** CI compares each cited article with its text on the template's
+   any difference with the template or rule.
+2. **Every week.** CI compares each cited article with its text on the file's
    `last_checked` date, using the history of wetgeving-nl, and opens an issue when one changed.
-3. **Every year.** A template whose `last_checked` is more than a year old fails CI, so it
+3. **Every year.** A file whose `last_checked` is more than a year old fails CI, so it
    gets a full re-read even if no cited article changed. New laws that matter but are not yet
-   cited are only caught this way.
+   cited are only caught this way. Rule files also carry `sources_checked`, the date their
+   other sources (tax office, Chamber of Commerce, EU) were read. The weekly check cannot follow
+   those, so the yearly one covers them.

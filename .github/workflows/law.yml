@@ -1,13 +1,13 @@
 name: Law changes
 
 # Laws change without a commit here, so check weekly whether any cited article changed
-# since the template's `last_checked` date. Opens an issue when one did.
+# since the `last_checked` date of a template or rule file. Opens an issue when one did.
 on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
   pull_request:
-    paths: ["plugins/*/templates/**", "scripts/check_law.py"]
+    paths: ["plugins/*/templates/**", "plugins/*/rules/**", "scripts/check_law.py"]
 
 permissions:
   contents: read
@@ -31,5 +31,5 @@ jobs:
         if: failure() && steps.check.outcome == 'failure' && github.event_name != 'pull_request'
         run: |
           gh issue create \
-            --title "Law changed: re-check templates ($(date +%F))" \
-            --body "$(printf 'Cited articles changed since the template was last checked. See CONTRIBUTING.md, "When the law changes".\n\n```\n%s\n```' "$(grep -v '^ok' law-report.txt)")"
+            --title "Law changed: re-check templates and rules ($(date +%F))" \
+            --body "$(printf 'Cited articles changed since the file was last checked. See CONTRIBUTING.md, "When the law changes".\n\n```\n%s\n```' "$(grep -v '^ok' law-report.txt)")"

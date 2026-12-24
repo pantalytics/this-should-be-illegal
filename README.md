@@ -25,14 +25,15 @@ locked behind lawyers, API keys and subscriptions. That should be illegal.
 
 > [!CAUTION]
 > **I am not a lawyer, and large parts of this repo were written with AI.**
-> Nothing here is legal advice. Every template is a draft until a lawyer has reviewed it,
-> and none have been reviewed yet. Have a lawyer or notary check any document before you
-> sign it. See [DISCLAIMER.md](DISCLAIMER.md).
+> Nothing here is legal or tax advice. Every template is a draft until a lawyer has reviewed
+> it, every rule until a tax adviser or accountant has. None have been reviewed yet. Have a
+> lawyer or notary check any document before you sign it. See [DISCLAIMER.md](DISCLAIMER.md).
 
 If every founder adds a little, every founder benefits. This repo collects what running a
 company actually takes, as plain Markdown:
 
 - **Templates** for the documents you need, written from the statute.
+- **Rules** for bookkeeping, VAT and filing, each with its source and a worked example.
 - **Skills** that let any AI fill them in, check them and look up the current law.
 - **Checks** that flag when the law changed. Next: telling you when AI is enough and when
   you need a lawyer, notary or tax advisor.
@@ -42,7 +43,7 @@ Chamber of Commerce. Netherlands first, then country by country.
 
 - **Open source only.** Content CC BY 4.0, code MIT, nothing else. CI enforces it.
 - **No gates.** Only open sources: no accounts, API keys or download forms.
-- **Kept current.** A weekly check flags templates whose cited articles changed.
+- **Kept current.** A weekly check flags templates and rules whose cited articles changed.
 
 Purpose and principles: [DECISIONS.md](DECISIONS.md).
 
@@ -54,6 +55,7 @@ founder.
 | You are | Do this | Takes |
 | ------- | ------- | ----- |
 | **Lawyer or notary** | [Review one template](https://github.com/pantalytics/this-should-be-illegal/labels/lawyer-review) and get credited by name in it | 1 hour |
+| **Tax adviser or accountant** | [Review one file with rules](#rules) and get credited by name in it | 1 to 2 hours |
 | **Entrepreneur** | [Ask for the document you need](https://github.com/pantalytics/this-should-be-illegal/issues/new?template=template-request.yml) | 2 minutes |
 | **Anyone with an AI** | [Pick a missing template](https://github.com/pantalytics/this-should-be-illegal/labels/good%20first%20issue), let `draft-document` write it from the law, open a PR | 30 minutes |
 | **Everyone** | [Star the repo](https://github.com/pantalytics/this-should-be-illegal/stargazers) so others find it | 1 second |
@@ -74,6 +76,18 @@ statute, never copy a commercial model.
 Full clause text, suggested values for every open field, common options written out with
 the recommended one marked, links to the law, and a checklist. Need Word? Ask your AI.
 
+## Rules
+
+What Dutch bookkeeping has to do, free of any software. Every rule has a fixed id, its source, a
+short quote and a worked example you can use as a test.
+
+| | Rules | Status |
+| - | ----- | ------ |
+| 🇳🇱 | [Btw in Nederland](plugins/accounting-nl/rules/btw.md) | draft |
+| 🇳🇱 | [Btw binnen en buiten de EU](plugins/accounting-nl/rules/btw-eu.md) | draft |
+| 🇳🇱 | [Boekhouding, jaarrekening en winst](plugins/accounting-nl/rules/boekhouding-kvk.md) | draft |
+| 🇳🇱 | [Aangifte, correctie en digitaal indienen](plugins/accounting-nl/rules/aangifte.md) | draft |
+
 ## Skills
 
 | Skill | Does |
@@ -82,6 +96,7 @@ the recommended one marked, links to the law, and a checklist. Need Word? Ask yo
 | `review-document` | Reviews a contract against the law and case law, as a table with sources |
 | `check-counterparty` | Checks a company via VIES and the public KVK search |
 | `lookup-law` | Fetches the current text of an NL or EU article |
+| `answer-bookkeeping-question` | Answers a bookkeeping or VAT question from the rules, with rule id and source |
 
 ## Add it to Claude
 
@@ -91,7 +106,8 @@ No install button exists for the app yet, so add it by hand:
 
 1. Open **Customize** and choose **Add marketplace**.
 2. Choose **Add from a repository** and enter `pantalytics/this-should-be-illegal`.
-3. Install the plugin **legal-nl** from that marketplace.
+3. Install the plugin **legal-nl** from that marketplace, and **accounting-nl** for the
+   bookkeeping rules.
 4. Try: *"Stel een rekening-courantovereenkomst op tussen mijn holding en mijn BV."*
 
 **Claude Code**
@@ -103,6 +119,7 @@ Or in the terminal:
 ```bash
 /plugin marketplace add pantalytics/this-should-be-illegal
 /plugin install legal-nl@this-should-be-illegal
+/plugin install accounting-nl@this-should-be-illegal
 ```
 
 **What works where.** Templates and skills work everywhere. The case-law and EU-law servers
@@ -110,8 +127,8 @@ run locally through `npx`, so they need Claude Code or Cowork (Claude Desktop) a
 [Node.js](https://nodejs.org) 20 or later; on claude.ai in the browser the skills say which
 checks could not run. Dutch law text is fetched from GitHub, so Claude needs web access.
 
-**Without a plugin.** Every template is plain Markdown: copy one into any AI chat and ask it
-to fill it in with you.
+**Without a plugin.** Every template and rule file is plain Markdown: copy one into any AI chat
+and ask it to fill it in with you, or to answer from it.
 
 ## Law sources
 
@@ -124,5 +141,5 @@ Open, free, no account or key:
 
 ## License
 
-Templates and docs [CC BY 4.0](LICENSES/CC-BY-4.0.txt), code and skills [MIT](LICENSE).
+Templates, rules and docs [CC BY 4.0](LICENSES/CC-BY-4.0.txt), code and skills [MIT](LICENSE).
 Maintained by [Pantalytics](https://pantalytics.com).
